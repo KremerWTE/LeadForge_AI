@@ -1,0 +1,11 @@
+company_name,domain,vertical,sub_vertical,primary_contact_name,primary_contact_email,employee_count_range,headquarters_location,description,notes,tags
+Acme Construction Co,acmeconstruction.example.com,Construction Tech,General Contractors,John Smith,john@acmeconstruction.example.com,10-50,Denver CO,Regional construction company specializing in commercial projects,Referred by industry contact,construction,commercial
+FastTrack Logistics,fasttracklogistics.example.com,Logistics,Freight,Sarah Johnson,sarah@fasttracklogistics.example.com,51-200,Atlanta GA,Mid-size logistics company with growing fleet,Expanding to new markets,logistics,growth
+MedCare Solutions,medcaresolutions.example.com,Healthcare,Medical Devices,Dr. Michael Chen,mchen@medcaresolutions.example.com,10-50,Boston MA,Healthcare technology startup focusing on patient monitoring,Series A funded,healthcare,startup
+PropertyPro Realty,propertypro.example.com,Real Estate,Commercial,Lisa Williams,lwilliams@propertypro.example.com,1-10,Phoenix AZ,Commercial real estate brokerage,Looking to modernize operations,real-estate,smb
+TechBuild Inc,techbuild.example.com,Construction Tech,Software,David Brown,dbrown@techbuild.example.com,51-200,Austin TX,Construction management software company,Potential partnership,construction,saas
+GreenField Farms,greenfieldfarfarms.example.com,Agriculture,Organic,Emily Davis,emily@greenfieldfarms.example.com,10-50,Portland OR,Organic produce distributor with regional presence,Interested in e-commerce,agriculture,organic
+SecureIT Systems,secureit.example.com,Cybersecurity,Managed Services,Robert Taylor,rtaylor@secureit.example.com,10-50,Seattle WA,Managed security service provider for SMBs,Growing client base,security,msp
+CloudFirst Solutions,cloudfirst.example.com,Technology,Cloud Services,Jennifer Martinez,jmartinez@cloudfirst.example.com,51-200,San Francisco CA,Cloud migration and consulting firm,Enterprise focused,cloud,consulting
+BuildRight Contractors,buildright.example.com,Construction Tech,Residential,Mark Anderson,manderson@buildright.example.com,10-50,Chicago IL,Residential construction and renovation,Family business,construction,residential
+SmartShip Logistics,smartship.example.com,Logistics,Last Mile,Amanda Wilson,awilson@smartship.example.com,10-50,Miami FL,Last-mile delivery solutions provider,Tech-forward approach,logistics,delivery
