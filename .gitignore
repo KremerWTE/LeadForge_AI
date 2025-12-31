@@ -40,3 +40,7 @@ htmlcov/
 *.pem
 *.key
 credentials.json
+
+# Local env files
+.env.local
+web/.env.local
