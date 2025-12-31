@@ -1,7 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { pipelineApi, leadsApi } from '@/lib/api';
+import Link from 'next/link';
+import { pipelineApi, leadsApi, communicationApi } from '@/lib/api';
+import clsx from 'clsx';
 
 export default function DashboardPage() {
   const { data: pipeline, isLoading: pipelineLoading } = useQuery({
@@ -14,16 +16,45 @@ export default function DashboardPage() {
     queryFn: () => leadsApi.list({ limit: 5, sort: 'score_desc' }),
   });
 
+  const { data: overdueTasks } = useQuery({
+    queryKey: ['overdue-tasks'],
+    queryFn: communicationApi.getOverdueTasks,
+  });
+
+  const { data: todayTasks } = useQuery({
+    queryKey: ['today-tasks'],
+    queryFn: communicationApi.getTasksDueToday,
+  });
+
   if (pipelineLoading || leadsLoading) {
     return <div className="text-center py-8">Loading dashboard...</div>;
   }
+
+  const totalTasks = (overdueTasks?.length || 0) + (todayTasks?.length || 0);
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-6">Dashboard</h1>
 
+      {/* Alerts */}
+      {(overdueTasks?.length || 0) > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">⚠️</span>
+              <span className="font-medium text-red-800">
+                You have {overdueTasks?.length} overdue task{overdueTasks?.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <Link href="/tasks" className="text-red-600 hover:text-red-800 font-medium">
+              View Tasks →
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Pipeline Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
         <div className="bg-white rounded-lg shadow p-4">
           <div className="text-3xl font-bold text-primary-600">{pipeline?.total || 0}</div>
           <div className="text-sm text-slate-500">Total Leads</div>
@@ -39,6 +70,12 @@ export default function DashboardPage() {
         <div className="bg-white rounded-lg shadow p-4">
           <div className="text-3xl font-bold text-green-600">{pipeline?.won || 0}</div>
           <div className="text-sm text-slate-500">Won</div>
+        </div>
+        <div className="bg-white rounded-lg shadow p-4">
+          <div className={clsx('text-3xl font-bold', totalTasks > 0 ? 'text-orange-600' : 'text-slate-400')}>
+            {totalTasks}
+          </div>
+          <div className="text-sm text-slate-500">Tasks Due</div>
         </div>
       </div>
 

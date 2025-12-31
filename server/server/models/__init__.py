@@ -8,8 +8,19 @@ from server.models.page import GeneratedPage, PageRender
 from server.models.outreach import OutreachTouch
 from server.models.pipeline import PipelineHistory
 from server.models.audit import AuditLog
+from server.models.discovery import (
+    DiscoverySearch, DiscoveredCompany, LeadershipContact,
+    EnrichmentJob, DiscoveryStatus, LeadRating, DataSource
+)
+from server.models.communication import (
+    Contact, CommunicationLog, Task, CadenceSettings,
+    EmailTemplate, Sequence, SequenceStep, SequenceEnrollment,
+    LeadCommunicationSummary, TaskStatus, TaskPriority,
+    CommunicationDirection, ContactPreference, TouchType
+)
 
 __all__ = [
+    # Core models
     "User",
     "Source",
     "Lead",
@@ -20,4 +31,27 @@ __all__ = [
     "OutreachTouch",
     "PipelineHistory",
     "AuditLog",
+    # Discovery models
+    "DiscoverySearch",
+    "DiscoveredCompany",
+    "LeadershipContact",
+    "EnrichmentJob",
+    "DiscoveryStatus",
+    "LeadRating",
+    "DataSource",
+    # Communication models
+    "Contact",
+    "CommunicationLog",
+    "Task",
+    "CadenceSettings",
+    "EmailTemplate",
+    "Sequence",
+    "SequenceStep",
+    "SequenceEnrollment",
+    "LeadCommunicationSummary",
+    "TaskStatus",
+    "TaskPriority",
+    "CommunicationDirection",
+    "ContactPreference",
+    "TouchType",
 ]

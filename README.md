@@ -1,14 +1,23 @@
 # LeadForge
 
-AI-powered lead management and personalized landing page generation system.
+AI-powered lead discovery, management, and personalized landing page generation system.
 
 ## Overview
 
 LeadForge is a SQL-backed lead engine that:
-1. **Ingests** company leads from permitted sources (CSV uploads, CRM exports, manual entry)
+1. **Discovers** companies using AI search (Churches, Sprinter Vans, Tech companies, etc.)
 2. **Scores** them using transparent heuristics (0-100 scale)
 3. **Generates** personalized AI-written landing pages
-4. **Tracks** outreach and pipeline stages
+4. **Tracks** outreach with smart cadence management
+5. **Manages** tasks and follow-up reminders
+
+## Key Features
+
+- **AI-Powered Discovery** - Find companies in your target industries using LLM search
+- **Leadership Search** - Automatically find CTOs, Pastors, Fleet Managers, etc.
+- **Communication Tracking** - Log emails, calls, meetings with full timeline
+- **Smart Cadence** - Prevents over-contacting with cooling periods
+- **Task Management** - Follow-up reminders that don't let leads slip through
 
 ## Tech Stack
 
@@ -105,6 +114,22 @@ leadforge/
 - `PATCH /api/v1/leads/{id}` - Update lead
 - `PATCH /api/v1/leads/{id}/stage` - Update pipeline stage
 - `POST /api/v1/leads/{id}/score` - Trigger score calculation
+
+### Discovery
+- `POST /api/v1/discovery/searches` - Create and run AI search
+- `GET /api/v1/discovery/searches/{id}/companies` - List found companies
+- `PATCH /api/v1/discovery/companies/{id}/rating` - Rate as good/potential/bad
+- `POST /api/v1/discovery/companies/{id}/convert` - Convert to lead
+- `POST /api/v1/discovery/companies/{id}/enrich` - Find leadership
+
+### Communication
+- `POST /api/v1/communication/contacts` - Add contact to lead
+- `POST /api/v1/communication/log` - Log email/call/meeting
+- `GET /api/v1/communication/leads/{id}/timeline` - Get activity timeline
+- `GET /api/v1/communication/leads/{id}/cadence-check` - Check if OK to contact
+- `POST /api/v1/communication/tasks` - Create follow-up task
+- `GET /api/v1/communication/tasks/due-today` - Get today's tasks
+- `GET /api/v1/communication/tasks/overdue` - Get overdue tasks
 
 ### Enrichment
 - `GET /api/v1/leads/{id}/enrichment` - List enrichment snapshots
