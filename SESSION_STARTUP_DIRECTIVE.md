@@ -15,7 +15,6 @@ When a new session starts for LeadForge_AI, **IMMEDIATELY execute this protocol:
 ### Step 1: Verify Project Context and Branch Safety (30 seconds)
 
 ```bash
-# Verify we're in the correct project
 pwd
 git branch --show-current
 git status
@@ -29,7 +28,6 @@ git status
 **Protected Branches (NO DIRECT COMMITS):**
 - `main` or `master`
 - Any branch containing: `beta`, `stage`, `production`, `prod`, `deploy`
-- Examples: `beta`, `stage-deploy`, `production`, `beta-test`, etc.
 
 **Branch Safety Check:**
 If you're on a protected branch, **STOP and warn the user**:
@@ -43,13 +41,13 @@ Please confirm:
 3. Proceed anyway (requires explicit user confirmation)
 ```
 
-**User should switch to a development branch:**
+**Switch to a development branch:**
 ```bash
 # Option 1: Switch to existing dev branch
 git checkout {dev_branch_name}
 git pull origin {dev_branch_name}
 
-# Option 2: Create new feature branch from current branch
+# Option 2: Create new feature branch
 git checkout -b feature/{feature_name}
 ```
 
@@ -58,20 +56,12 @@ git checkout -b feature/{feature_name}
 ### Step 2: Sync with Remote
 
 ```bash
-# Always pull latest changes at session start
 git fetch origin
-
-# Pull from current branch (get branch name dynamically)
 CURRENT_BRANCH=$(git branch --show-current)
 git pull origin $CURRENT_BRANCH
 ```
 
-**Check for changes:**
-- New commits from remote
-- New files or features
-- Any merge conflicts
-
-**Note:** If current branch doesn't exist on remote, skip pull (new local branch)
+**Note:** If current branch doesn't exist on remote, skip pull (new local branch).
 
 ---
 
@@ -83,44 +73,49 @@ git pull origin $CURRENT_BRANCH
    - Location: `sessions/` directory
    - Find most recent file by date (format: `YYYY-MM-DD_*.md`)
    - Purpose: Understand what was completed last session
-   - Key Info: Last commits, current state, open items, next steps
 
 2. **Master TODO List**
    - File: `MASTER_TODO.md`
    - Purpose: Overall project completion status and critical tasks
-   - Key Info: Priorities, remaining work, completion percentage
 
-3. **Detailed TODO**
-   - File: `todo.md`
-   - Purpose: Detailed task breakdown by category
-   - Key Info: Security tasks, test coverage, integration testing
+3. **Analysis / Plan Documents** (if available)
+   - Pattern: `*_ANALYSIS.md`, `*_PLAN.md`, `*_TEST_*.md`
+   - Read any found documents to understand recent investigations
 
 ---
 
-### Step 4: Check for Analysis Documents (If Available)
-
-Look for analysis and planning documents in the root directory:
-- Pattern: `*_ANALYSIS.md` - Error analysis, requirements analysis
-- Pattern: `*_PLAN.md` - Implementation plans
-- Pattern: `*_TEST_*.md` - Testing plans and results
-- Read any found documents to understand recent investigations or planned work
-
----
-
-### Step 5: Check Build Status
+### Step 4: Check Build Status
 
 ```bash
-# Quick build verification
-dotnet build
+# Backend — verify Python dependencies are installed
+cd server
+./venv/Scripts/python.exe -c "import fastapi, sqlalchemy, psycopg2; print('Backend OK')" 2>/dev/null \
+  || echo "⚠️ Backend dependencies may need reinstalling: pip install -r requirements.txt"
+cd ..
+
+# Frontend — verify Node dependencies and types compile
+cd web
+node -e "require('./node_modules/next')" 2>/dev/null \
+  || echo "⚠️ Frontend dependencies may need reinstalling: npm install"
+cd ..
 ```
 
-**Expected:** 0 errors, warnings acceptable
+**Expected:** Both backend and frontend dependencies resolve without errors.
+
+**If dependencies are missing:**
+```bash
+# Backend
+cd server && ./venv/Scripts/pip.exe install -r requirements.txt && cd ..
+
+# Frontend
+cd web && npm install && cd ..
+```
 
 ---
 
-### Step 6: Present Session Startup Summary
+### Step 5: Present Session Startup Summary
 
-After loading all context, present this summary to the user:
+After loading all context, present this summary:
 
 ```markdown
 # Session Startup Summary - LeadForge_AI
@@ -129,20 +124,19 @@ After loading all context, present this summary to the user:
 **Branch:** [Current branch from git]
 **Branch Status:** [✅ Safe to work / ⚠️ Protected branch]
 **Status:** [Clean/Modified]
-**Last Session:** [Date from most recent session file]
+**Last Session:** [Date from most recent session file, or "No previous session found"]
 
 ## 📚 Context Loaded
-✅ Latest session summary reviewed
+✅ Latest session summary reviewed (or ⚠️ No previous session found)
 ✅ Master TODO checked
-✅ Detailed TODO reviewed
 ✅ Git status verified
-✅ Build status: [0 errors / X warnings]
+✅ Build status: [Backend OK / Frontend OK]
 
 ## 📊 Current State
 
 **Project Completion:** [% from MASTER_TODO.md]
 
-**Critical Tasks (from todo.md):**
+**Critical Tasks (from MASTER_TODO.md):**
 - [List 2-3 highest priority CRITICAL tasks]
 
 **Recent Accomplishments (from last session):**
@@ -153,13 +147,9 @@ After loading all context, present this summary to the user:
 
 ## 🎯 Recommended Next Steps
 
-Based on the latest session and project state, I recommend:
-
 1. **[Highest priority task based on last session and TODO]**
 2. **[Second priority task]**
 3. **[Third priority task]**
-
-Or you can provide specific instructions for what you'd like to work on.
 
 What would you like to focus on this session?
 ```
@@ -176,65 +166,50 @@ What would you like to focus on this session?
 - Push to non-protected branches
 
 **❌ FORBIDDEN (without explicit user confirmation):**
-- Commit directly to protected branches:
-  - `main` or `master`
-  - Any branch containing: `beta`, `stage`, `production`, `prod`, `deploy`
+- Commit directly to `main`, `master`, or any `beta`/`stage`/`production`/`prod`/`deploy` branch
 - Force push to any branch
 - Delete remote branches
 - Amend commits that have been pushed
 
 **Standard Flow:**
 ```
-feature/dev branch → main (via PR/review)
+Chris (dev) → main (via PR/review)
 ```
-
-**Protected Branch Detection:**
-A branch is considered protected if it:
-- Exactly matches: `main`, `master`
-- Contains any of: `beta`, `stage`, `production`, `prod`, `deploy`
-- Examples of protected: `beta`, `stage-deploy`, `production-hotfix`, `beta-test`
 
 ### Commit Standards
 
 **✅ DO:**
-- Use conventional commit format (feat/fix/docs/test/chore)
-- Write descriptive messages
-- Keep commits focused and atomic
+- Use conventional commit format: `feat/fix/docs/test/chore`
+- Write descriptive, focused messages
+- Keep commits atomic
 
-**❌ NEVER (CRITICAL - ABSOLUTE PROHIBITION):**
-- **NEVER add "Co-Authored-By: Claude" to any commit** (this is explicitly forbidden)
-- **NEVER add any co-author attribution** in commit messages
+**❌ NEVER (ABSOLUTE PROHIBITION):**
+- **NEVER add "Co-Authored-By: Claude" or any AI attribution** to commits
 - **NEVER add Claude Code attribution links** in commit messages
-- **NEVER commit secrets or credentials** to the repository
-
-**Git Commit Attribution Rule:**
-All commits must appear as authored solely by the human user. Claude Code is a tool
-used by the developer, not a co-author. Do not add any AI attribution to commits.
+- **NEVER commit secrets, `.env` files, or credentials**
 
 ### File Operations
 
 **✅ Full Permission:**
-- Read/write/delete ANY files in project
-- No need to ask permission for file operations
-- Proceed with confidence
+- Read/write/delete any files in project — no need to ask for file operation permission
 
-**⚠️ Security Sensitive:**
-- `appsettings.json` - Contains credentials (note: should be moved to env vars)
-- `appsettings.Production.json` - Production credentials
-- Never commit actual secrets
+**⚠️ Security Sensitive (never commit):**
+- `.env` — local secrets
+- `web/.env.local` — frontend secrets
+- Any file with `SECRET_KEY`, `DATABASE_URL`, or API keys
 
 ---
 
 ## 📋 Quick Verification Checklist
 
-Before starting work, verify:
+Before starting work:
 
 - [ ] Current branch identified and checked for protected status
 - [ ] If on protected branch, warned user and awaiting confirmation
-- [ ] Synced with remote (git pull completed for current branch)
-- [ ] Latest session summary reviewed
-- [ ] Master TODO checked for priorities
-- [ ] Build status verified (0 errors)
+- [ ] Synced with remote (`git pull` completed)
+- [ ] Latest session summary reviewed (if available)
+- [ ] `MASTER_TODO.md` checked for critical priorities
+- [ ] Build status verified (backend + frontend)
 - [ ] Session startup summary presented to user
 - [ ] User has confirmed direction OR I've suggested options
 
@@ -246,7 +221,6 @@ Before starting work, verify:
 
 **Example:** "Let's continue working on the project"
 
-**Response:**
 1. Complete startup protocol first
 2. Present session startup summary
 3. Show recommended next steps based on last session
@@ -254,220 +228,154 @@ Before starting work, verify:
 
 ### If User Provides Specific Task
 
-**Example:** "Fix the authentication bug" or "Add unit tests for X"
+**Example:** "Fix the lead scoring bug" or "Add a new API endpoint"
 
-**Response:**
-1. Complete startup protocol (quick version if time-sensitive)
-2. Locate relevant documentation (analysis docs, existing code)
-3. Review the specific section needed
-4. Execute the task
-5. Create session summary at end if significant work was done
+1. Complete startup protocol (quick version)
+2. Locate relevant code and documentation
+3. Execute the task
+4. Create session summary at end if significant work was done
 
 ### If Session Summary Files Not Found
 
-**Response:**
-1. Check `sessions/` directory for any .md files
-2. If empty: "No previous session summaries found. This may be the first session or summaries need to be created."
-3. Check `todo.md` and `MASTER_TODO.md` for context
+1. Check `sessions/` directory for any `.md` files
+2. If empty: "No previous session summaries found. Starting fresh."
+3. Check `MASTER_TODO.md` for context
 4. Present what context is available
 5. Suggest creating session summaries going forward
 
----
+### If Dependencies Are Broken
 
-## 🎯 Success Criteria
+```bash
+# Recreate Python venv
+cd server
+rm -rf venv
+/c/Users/Chris\ Kremer/AppData/Local/Programs/Python/Python311/python.exe -m venv venv
+./venv/Scripts/pip.exe install -r requirements.txt
+cd ..
 
-**Session startup is successful when:**
-
-1. ✅ Current branch identified and safety verified (not a protected branch)
-2. ✅ Synced with remote (git pull from current branch)
-3. ✅ Latest session summary reviewed
-4. ✅ TODO files checked for priorities
-5. ✅ Build status verified
-6. ✅ Session startup summary presented with branch status
-7. ✅ User confirms direction OR I've provided clear options
-
-**Time to complete:** ~1-2 minutes
-
-**User experience:** Clear, concise summary of project state with actionable next steps
-
----
-
-## 📝 Session Startup Template (Internal Use)
-
-```markdown
-# Session Startup Summary - LeadForge_AI
-
-**Project:** LeadForge_AI
-**Branch:** [current_branch_name]
-**Branch Status:** ✅ Safe to work (or ⚠️ Protected branch - needs confirmation)
-**Status:** [Clean/Modified - files changed count if any]
-**Last Session:** [Date from most recent session file, or "No previous session found"]
-
-## 📚 Context Loaded
-✅ Latest session summary reviewed (or ⚠️ No previous session found)
-✅ Master TODO checked
-✅ Detailed TODO reviewed
-✅ Git status verified
-✅ Build status: [X errors, Y warnings]
-
-## 📊 Current State
-
-**Project Completion:** [% from MASTER_TODO.md]
-
-**Critical Tasks:**
-- [List top 2-3 CRITICAL priority items from todo.md]
-
-**Recent Accomplishments:**
-- [List 2-3 items from last session summary, or "First session"]
-
-**Open Items:**
-- [List 2-3 pending items from last session, or "To be determined"]
-
-## 🎯 Recommended Next Steps
-
-Based on latest session and TODO priorities:
-
-1. **[Highest priority from TODO or logical next step from last session]**
-2. **[Second priority task]**
-3. **[Third priority task]**
-
-What would you like to focus on this session?
+# Reinstall Node modules
+cd web && rm -rf node_modules && npm install && cd ..
 ```
 
 ---
 
-## 📂 Project-Specific Paths
+## 📂 Project Structure
 
-**Key Files:**
-- Session summaries: `sessions/*.md`
-- Master TODO: `MASTER_TODO.md`
-- Detailed TODO: `todo.md`
-- Analysis docs: `*_ANALYSIS.md`, `*_PLAN.md` (if exist)
-- Build: `dotnet build` (solution in root)
+```
+LeadForge_AI/
+├── .claude/                   # Claude Code settings + session templates
+├── .github/                   # GitHub Actions workflows + PR template
+├── data/                      # Sample data, seed files, exports
+├── docs/                      # Project documentation
+├── scripts/                   # Utility scripts (setup, migrations, deploy)
+├── sessions/                  # Session summaries (YYYY-MM-DD_desc.md)
+├── src/                       # Shared utilities / future packages
+├── server/                    # Python FastAPI backend
+│   ├── server/api/            # Route handlers (leads, pages, pipeline, etc.)
+│   ├── server/models/         # SQLAlchemy ORM models
+│   ├── server/services/       # Business logic (scoring, LLM, enrichment)
+│   ├── tests/                 # Backend pytest tests
+│   ├── requirements.txt
+│   └── Dockerfile
+├── web/                       # Next.js 14 + TypeScript frontend
+│   ├── src/                   # Pages, components, hooks, lib
+│   ├── package.json
+│   └── next.config.js
+├── db/migrations/             # Alembic DB migrations
+├── docker-compose.yml
+├── .env.example               # Environment variable template
+├── MASTER_TODO.md             # Overall project task tracker
+├── LEADFORGE_BLUEPRINT.md     # Architecture and design reference
+└── SESSION_STARTUP_DIRECTIVE.md  # This file
+```
 
-**Key Directories:**
-- `sessions/` - Session summaries
-- `.github/workflows/` - CI/CD pipelines (if applicable)
+**Key Commands:**
+```bash
+# Start backend (from server/)
+./venv/Scripts/python.exe -m uvicorn server.main:app --reload --port 8000
 
-**Configuration:**
-- Project-specific configuration files (update as needed for LeadForge_AI)
+# Start frontend (from web/)
+npm run dev
+
+# Run backend tests (from server/)
+./venv/Scripts/python.exe -m pytest
+
+# DB migration (from server/)
+./venv/Scripts/python.exe -m alembic upgrade head
+```
 
 ---
 
 ## 🔄 Session End Protocol
 
-At the **end of each session**, complete these tasks to ensure the next session starts with accurate context:
+At the **end of each session**, complete these tasks:
 
-### 1. Update TODO Files (MANDATORY for Major Work)
+### 1. Update MASTER_TODO.md (if significant work done)
 
-**Update `MASTER_TODO.md` if:**
-- ✅ Major feature completed (mark as done, update completion %)
-- ✅ New critical task identified (add to critical tasks section)
+Update when:
+- ✅ Major feature completed (mark done, update completion %)
+- ✅ New critical task identified
 - ✅ Project completion percentage changed significantly (>5%)
-- ✅ New major category of work discovered
-- ✅ Deployment status changed (new workflows, production changes)
 
-**Update `todo.md` if:**
-- ✅ Tasks completed (mark with [x])
-- ✅ Task priorities changed (move between CRITICAL/HIGH/MEDIUM/LOW)
-- ✅ New tasks discovered during implementation
-- ✅ Tasks no longer relevant (remove or mark as cancelled)
-- ✅ New sub-tasks identified for existing work
-- ✅ Dependencies or blockers identified/resolved
-
-**When to skip TODO updates:**
-- ❌ Minor bug fixes that don't complete a task
+Skip when:
+- ❌ Minor bug fixes
 - ❌ Documentation-only changes
-- ❌ Small refactoring or code cleanup
-- ❌ Quick investigation sessions with no deliverables
-
-**How to update:**
-1. Read current `MASTER_TODO.md` and `todo.md`
-2. Mark completed tasks with `[x]` or `✅`
-3. Update completion percentages
-4. Add new discovered tasks
-5. Adjust priorities based on findings
-6. Commit TODO updates with session summary
-
-**Example commit message:**
-```
-docs: update TODO files after [feature/fix name]
-
-- Marked [task name] as complete in todo.md
-- Updated MASTER_TODO completion: 97% → 98%
-- Added new HIGH priority task: [task description]
-- Removed obsolete task: [old task that's no longer needed]
-```
+- ❌ Quick investigation with no deliverables
 
 ### 2. Create Session Summary
 
-Create a detailed session summary in `sessions/` directory:
+**Filename:** `sessions/YYYY-MM-DD_brief-description.md`
 
-**Filename format:** `sessions/YYYY-MM-DD_brief-description.md`
+**Template:** `.claude/SESSION_SUMMARY_TEMPLATE.md`
 
-**Example:** `sessions/2025-12-10_session-directive-update.md`
-
-**Template:** See `.claude/SESSION_SUMMARY_TEMPLATE.md`
-
-**What to include:**
+**Include:**
 - Tasks completed with details
 - Git commits created
 - Build status after session
 - Issues encountered and resolved
-- Open items for next session
-- Recommended next steps
+- Open items and recommended next steps
 
-### 3. Verify Consistency (Before Ending)
+### 3. Final Consistency Check
 
-**Final checks:**
-- [ ] TODO files accurately reflect current state
-- [ ] Session summary created with all key information
+- [ ] `MASTER_TODO.md` accurately reflects current state
+- [ ] Session summary created with key information
 - [ ] All commits pushed to remote
-- [ ] Build status clean (or documented if warnings/errors)
 - [ ] No uncommitted changes (unless intentional)
-
-**Why this matters:**
-The next session's startup protocol reads these files to understand project state. If they're outdated, the startup summary will be inaccurate and recommend wrong priorities.
+- [ ] No secrets accidentally staged
 
 ---
 
 ## ✅ Final Checklist
 
-Before considering startup complete:
-
-- [ ] pwd shows: C:\Users\Chris Kremer\Documents\GitHub\LeadForge_AI
-- [ ] git branch identified and protected status checked
+- [ ] `pwd` shows: `C:\Users\Chris Kremer\Documents\GitHub\LeadForge_AI`
+- [ ] Git branch identified and protected status checked
 - [ ] If on protected branch, user has been warned
-- [ ] git pull completed successfully (if branch exists on remote)
+- [ ] `git pull` completed successfully
 - [ ] Latest session summary reviewed (if available)
-- [ ] Master TODO scanned for critical items
-- [ ] Build status checked (dotnet build)
-- [ ] Session startup summary presented to user with branch status
+- [ ] `MASTER_TODO.md` scanned for critical items
+- [ ] Build status checked (backend + frontend)
+- [ ] Session startup summary presented to user
 - [ ] Recommended next steps provided (minimum 3 options)
 - [ ] Awaiting user direction
 
 ---
 
 **Created:** December 9, 2025
-**Last Updated:** December 10, 2025
-**Version:** 2.2
+**Last Updated:** February 2026
+**Version:** 3.0
 **Status:** ACTIVE - Use at every session start
-**Project:** LeadForge_AI
+**Project:** LeadForge_AI (Python FastAPI + Next.js 14 + PostgreSQL)
 **Owner:** All Claude Code sessions for this project
 
 **Changelog:**
+- v3.0 (Feb 2026): Full rewrite for LeadForge_AI tech stack
+  - Replaced `dotnet build` with Python venv + npm dependency checks
+  - Updated project structure to reflect actual layout (server/, web/, db/)
+  - Added correct startup commands for FastAPI and Next.js
+  - Fixed all paths and references for LeadForge stack
+  - Added dependency recovery instructions
+  - Added `sessions/` and `src/` to project structure
 - v2.2 (Dec 10, 2025): Added comprehensive Session End Protocol
-  - MANDATORY TODO file updates after major work
-  - Clear criteria for when to update MASTER_TODO.md and todo.md
-  - Guidelines for when to skip updates (minor work)
-  - Step-by-step update process
-  - Final consistency verification checklist
-  - Ensures startup protocol has accurate context for next session
-- v2.1 (Dec 10, 2025): Removed outdated content and made templates more generic
-  - Removed hardcoded completion percentages and dates
-  - Removed specific task examples that are now completed
-  - Removed decision tree section (too specific to past sessions)
-  - Made analysis document references generic (patterns instead of specific files)
-  - Updated troubleshooting examples to be current
-- v2.0 (Dec 10, 2025): Made branch management generic - protects main/beta/stage/production branches instead of enforcing specific working branch
-- v1.0 (Dec 9, 2025): Initial version with hardcoded pateep_dev_branch
+- v2.1 (Dec 10, 2025): Removed outdated content, made templates more generic
+- v2.0 (Dec 10, 2025): Made branch management generic
+- v1.0 (Dec 9, 2025): Initial version

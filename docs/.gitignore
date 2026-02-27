@@ -1,0 +1,5 @@
+# Docs folder - ignore generated/compiled docs
+_build/
+_site/
+.docusaurus/
+*.pdf
